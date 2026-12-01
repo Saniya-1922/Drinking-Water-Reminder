@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ============================================================
+       index.html — Page structure for the Daily Water Reminder app.
+       Sections: Home, History, Statistics, Settings.
+       All styling lives in style.css; all logic lives in app.js.
+       ============================================================ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A simple, beautiful daily water reminder app. Track your intake, set your goal, and get reminders to drink water." />
+  <meta name="theme-color" content="#3ba7f5" />
+  <title>Daily Water Reminder</title>
+
+  <!-- No frameworks and no external dependencies. Fonts fall back to system fonts. -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ============================== HEADER ============================== -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">💧</span>
+      <h1 class="app-title">Daily Water Reminder</h1>
+    </div>
+    <p class="today-date" id="todayDate" aria-live="polite"><!-- filled by JS --></p>
+  </header>
+
+  <!-- ============================ NAVIGATION ============================
+       Simple bottom navigation (works well on mobile; centered on desktop).
+       data-view tells app.js which section to show. -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" type="button" data-view="home" aria-label="Home">
+      <span class="nav-icon" aria-hidden="true">🏠</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" type="button" data-view="history" aria-label="History">
+      <span class="nav-icon" aria-hidden="true">📋</span>
+      <span class="nav-label">History</span>
+    </button>
+    <button class="nav-btn" type="button" data-view="statistics" aria-label="Statistics">
+      <span class="nav-icon" aria-hidden="true">📊</span>
+      <span class="nav-label">Statistics</span>
+    </button>
+    <button class="nav-btn" type="button" data-view="settings" aria-label="Settings">
+      <span class="nav-icon" aria-hidden="true">⚙️</span>
+      <span class="nav-label">Settings</span>
+    </button>
+  </nav>
+
+  <main class="app-main">
+
+    <!-- ================================ HOME ================================ -->
+    <section id="view-home" class="view active" aria-labelledby="home-title">
+
+      <!-- Welcome card -->
+      <div class="card welcome-card">
+        <h2 id="home-title" class="greeting">Welcome! 👋</h2>
+        <p class="welcome-text">Track your water intake and stay hydrated.</p>
+        <p class="today-date-inline" id="homeDate"></p>
+        <span class="streak-pill" id="homeStreak">Start your streak today!</span>
+      </div>
+
+      <!-- Progress card: water glass + progress bar + numbers -->
+      <div class="card progress-card">
+        <!-- Visual water glass that fills up -->
+        <div class="water-glass" role="img" aria-label="Water glass filling with your progress" id="waterGlass">
+          <div class="glass-body">
+            <div class="water-fill" id="waterFill" style="height: 0%"></div>
+          </div>
+          <div class="glass-rim"></div>
+        </div>
+
+        <div class="progress-info">
+          <p class="progress-percent"><span id="progressPercent">0</span>%</p>
+          <p class="progress-caption">of daily goal</p>
+
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar" aria-label="Daily goal progress">
+            <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+          </div>
+
+          <ul class="stat-list">
+            <li><span class="stat-label">Goal</span><strong id="statGoal">2000 ml</strong></li>
+            <li><span class="stat-label">Consumed</span><strong id="statConsumed">0 ml</strong></li>
+            <li><span class="stat-label">Remaining</span><strong id="statRemaining">2000 ml</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Congratulation message, shown when the daily goal is reached -->
+      <div class="card congrats-card" id="congratsCard" role="status" hidden>
+        🎉 Congratulations! You've reached your daily goal. Keep it up!
+      </div>
+
+      <!-- Add water intake -->
+      <div class="card add-water-card">
+        <h3 class="card-title">Add water intake</h3>
+
+        <!-- Quick-add buttons (filled by app.js) -->
+        <div class="quick-add-grid" id="quickAddGrid"></div>
+
+        <!-- Custom amount -->
+        <div class="custom-add">
+          <label class="field-label" for="customAmount">Custom amount (ml)</label>
+          <div class="custom-add-row">
+            <input type="number" id="customAmount" class="input" min="1" step="10" placeholder="e.g. 300" inputmode="numeric" aria-describedby="customHint" />
+            <button type="button" class="btn btn-primary" id="addCustomBtn">Add</button>
+          </div>
+          <p class="hint" id="customHint">Enter a positive number of milliliters. Invalid or negative amounts are ignored.</p>
+        </div>
+      </div>
+
+
+      <!-- ===================== Calories (optional) ===================== -->
+      <div class="card calorie-card" id="calorieCard">
+        <h3 class="card-title">🔥 Calories <span class="pill">optional</span></h3>
+        <p class="hint">Track food &amp; drink calories. <strong>Plain water has 0 calories!</strong> Numbers are approximate.</p>
+
+        <div class="calorie-summary">
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="calProgressBar" aria-label="Daily calorie progress">
+            <div class="progress-bar-fill cal-fill" id="calProgressFill" style="width: 0%"></div>
+          </div>
+          <ul class="stat-list">
+            <li><span class="stat-label">Consumed</span><strong id="calToday">0 kcal</strong></li>
+            <li><span class="stat-label">Goal</span><strong id="calGoal">2000 kcal</strong></li>
+            <li><span class="stat-label">Remaining</span><strong id="calRemaining">2000 kcal</strong></li>
+          </ul>
+          <p class="progress-caption" style="text-align:center; margin-top:8px"><span id="calPercent">0</span>% of daily calorie goal</p>
+        </div>
+
+        <div class="custom-add">
+          <label class="field-label" for="customCalorie">Add calories (kcal)</label>
+          <div class="custom-add-row">
+            <input type="number" id="customCalorie" class="input" min="1" step="10" placeholder="e.g. 150" inputmode="numeric" aria-describedby="calHint" />
+            <button type="button" class="btn btn-primary" id="addCalorieBtn">Add</button>
+          </div>
+          <p class="hint" id="calHint">Optional. Enter a positive number; invalid amounts are ignored. Drinking water adds 0 kcal.</p>
+        </div>
+
+        <ul class="history-list calorie-list" id="calorieList" aria-live="polite"></ul>
+        <p class="empty-state" id="calorieEmpty" hidden>No calories logged today.</p>
+      </div>
+
+    </section>
+
+    <!-- ============================== HISTORY ============================== -->
+    <section id="view-history" class="view" aria-labelledby="history-title">
+      <div class="card">
+        <h2 id="history-title" class="card-title">Water intake history</h2>
+        <p class="hint">Your entries, newest first. Use the trash button to delete an incorrect entry.</p>
+
+        <ul class="history-list" id="historyList" aria-live="polite"></ul>
+        <p class="empty-state" id="historyEmpty" hidden>No entries yet. Add some water on the Home tab! 💧</p>
+      </div>
+    </section>
+
+    <!-- ============================ STATISTICS ============================= -->
+    <section id="view-statistics" class="view" aria-labelledby="statistics-title">
+      <h2 id="statistics-title" class="section-heading">Statistics</h2>
+
+      <div class="card-grid">
+        <div class="card stat-card">
+          <h3 class="card-title">Today's total</h3>
+          <p class="big-number" id="statTodayTotal">0 ml</p>
+        </div>
+        <div class="card stat-card">
+          <h3 class="card-title">Goal completion</h3>
+          <p class="big-number" id="statCompletion">0%</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card stat-card">
+          <h3 class="card-title">Calories today</h3>
+          <p class="big-number" id="statCalToday">0 kcal</p>
+        </div>
+        <div class="card stat-card">
+          <h3 class="card-title">Calorie goal</h3>
+          <p class="big-number" id="statCalCompletion">0%</p>
+        </div>
+      </div>
+
+      <!-- Unique: streaks + personal bests -->
+      <div class="card-grid">
+        <div class="card stat-card">
+          <h3 class="card-title">🔥 Current streak</h3>
+          <p class="big-number" id="statStreak">0 days</p>
+        </div>
+        <div class="card stat-card">
+          <h3 class="card-title">🏆 Best streak</h3>
+          <p class="big-number" id="statBestStreak">0 days</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card stat-card">
+          <h3 class="card-title">🥇 Best day</h3>
+          <p class="big-number" id="statBestDay">—</p>
+        </div>
+        <div class="card stat-card">
+          <h3 class="card-title">🌊 Total tracked</h3>
+          <p class="big-number" id="statLifetime">0 ml</p>
+        </div>
+      </div>
+
+      <!-- Unique: contribution heatmap -->
+      <div class="card">
+        <h3 class="card-title">📅 Hydration streak calendar</h3>
+        <p class="hint">Last 4 weeks. Darker = closer to / over your daily goal.</p>
+        <div class="heatmap" id="heatmap" role="img" aria-label="Hydration streak calendar"></div>
+        <div class="heat-legend">
+          <span>Less</span>
+          <span class="heat-cell level-0"></span>
+          <span class="heat-cell level-1"></span>
+          <span class="heat-cell level-2"></span>
+          <span class="heat-cell level-3"></span>
+          <span class="heat-cell level-4"></span>
+          <span>More</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Last 7 days</h3>
+        <p class="hint">Total milliliters per day. Highlighted bars reached your goal.</p>
+        <div class="weekly-chart" id="weeklyChart" role="img" aria-label="Weekly water intake chart"></div>
+      </div>
+    </section>
+
+    <!-- ============================= SETTINGS ============================== -->
+    <section id="view-settings" class="view" aria-labelledby="settings-title">
+      <h2 id="settings-title" class="section-heading">Settings</h2>
+
+      <!-- Daily goal -->
+      <div class="card">
+        <h3 class="card-title">Daily goal</h3>
+        <label class="field-label" for="goalInput">Daily water goal (ml)</label>
+        <div class="custom-add-row">
+          <input type="number" id="goalInput" class="input" min="1" step="50" inputmode="numeric" />
+          <button type="button" class="btn btn-primary" id="saveGoalBtn">Save</button>
+        </div>
+        <p class="hint">Default is 2000 ml. Choose any positive amount. Invalid values are ignored.</p>
+      </div>
+
+      <!-- Unique: smart goal suggestion -->
+      <div class="card">
+        <h3 class="card-title">🎯 Smart goal <span class="pill">optional</span></h3>
+        <label class="field-label" for="weightKgInput">Your body weight (kg)</label>
+        <input type="number" id="weightKgInput" class="input" min="1" step="0.5" inputmode="decimal" placeholder="e.g. 70" />
+        <p class="hint" id="smartGoalSuggestion"></p>
+        <button type="button" class="btn btn-secondary btn-block" id="applySmartGoalBtn">Apply suggested goal</button>
+        <p class="hint">Roughly ~33 ml per kg body weight is a common guideline; adjust to your needs. <strong>Not medical advice.</strong></p>
+      </div>
+
+      <!-- Unique: custom quick-add sizes -->
+      <div class="card">
+        <h3 class="card-title">✏️ Custom quick-add sizes</h3>
+        <p class="hint">Edit the one-tap water buttons on Home.</p>
+        <div class="size-list" id="quickAddSettingsList"></div>
+        <div class="custom-add-row" style="margin-top:10px">
+          <input type="number" id="newQuickAddInput" class="input" min="1" step="10" placeholder="e.g. 300" inputmode="numeric" />
+          <button type="button" class="btn btn-primary" id="addQuickAddBtn">Add size</button>
+        </div>
+        <button type="button" class="btn btn-secondary btn-block" id="resetQuickAddBtn">Reset sizes to default</button>
+      </div>
+
+      <!-- Daily calorie goal (optional) -->
+      <div class="card">
+        <h3 class="card-title">Daily calorie goal <span class="pill">optional</span></h3>
+        <label class="field-label" for="calorieGoalInput">Daily calorie goal (kcal)</label>
+        <div class="custom-add-row">
+          <input type="number" id="calorieGoalInput" class="input" min="1" step="50" inputmode="numeric" />
+          <button type="button" class="btn btn-primary" id="saveCalorieGoalBtn">Save</button>
+        </div>
+        <p class="hint">Default ~2000 kcal. Tracking calories is optional; plain water is 0 kcal.</p>
+      </div>
+
+      <!-- Reminders -->
+      <div class="card">
+        <h3 class="card-title">Water reminders</h3>
+        <p class="hint">
+          Get browser notifications to drink water regularly.
+          Keep this app open in a browser tab for reminders to fire.
+        </p>
+
+        <div class="setting-row">
+          <span class="setting-label" id="reminderToggleLabel">Enable reminders</span>
+          <label class="switch" aria-labelledby="reminderToggleLabel">
+            <input type="checkbox" id="reminderToggle" />
+            <span class="slider" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label" for="reminderInterval">Reminder interval</label>
+          <select id="reminderInterval" class="input select">
+            <option value="30">Every 30 minutes</option>
+            <option value="60">Every 1 hour</option>
+            <option value="120">Every 2 hours</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label" for="reminderStart">Reminder start time</label>
+          <input type="time" id="reminderStart" class="input" value="08:00" />
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label" for="reminderEnd">Reminder end time</label>
+          <input type="time" id="reminderEnd" class="input" value="22:00" />
+        </div>
+
+        <p class="notification-status" id="notificationStatus" role="status">Checking notification support…</p>
+
+        <button type="button" class="btn btn-secondary btn-block" id="enableNotificationsBtn">
+          Enable browser notifications
+        </button>
+
+        <details class="help-details">
+          <summary>How to enable browser notification permissions</summary>
+          <div class="help-body">
+            <p>If you accidentally blocked notifications, re-allow them in your browser settings:</p>
+            <ol>
+              <li><strong>Chrome / Edge:</strong> click the 🔒 lock (or ⓘ) icon in the address bar →
+                <em>Site settings</em> → <em>Notifications</em> → <em>Allow</em>.
+                Or open <code>chrome://settings/content/notifications</code> and remove this site from the blocked list.</li>
+              <li><strong>Firefox:</strong> click the 🔒 lock icon → <em>Clear permissions</em>, or open
+                <code>about:preferences#privacy</code> → <em>Permissions</em> → <em>Notifications</em> → <em>Settings…</em> → allow this site.</li>
+              <li><strong>Safari:</strong> <em>Safari</em> menu → <em>Settings</em> → <em>Websites</em> →
+                <em>Notifications</em> → find this site → <em>Allow</em>.</li>
+            </ol>
+            <p>Press <strong>“Enable browser notifications”</strong> above to grant permission.
+              Reminders fire while this page is open. This simple app does not run in the background.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Unique: backup & restore -->
+      <div class="card">
+        <h3 class="card-title">💾 Backup &amp; restore</h3>
+        <p class="hint">Export your data to a file, or restore from a backup. No cloud — files stay on your device.</p>
+        <button type="button" class="btn btn-secondary btn-block" id="exportDataBtn">⬇️ Export backup (JSON)</button>
+        <button type="button" class="btn btn-secondary btn-block" id="importDataBtn">⬆️ Restore from backup</button>
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      </div>
+
+      <!-- Data -->
+      <div class="card">
+        <h3 class="card-title">Your data</h3>
+        <p class="hint">
+          Everything is saved locally in this browser (Local Storage). Nothing is sent to any server.
+          Clearing this site's data in your browser will erase your history.
+        </p>
+        <button type="button" class="btn btn-danger btn-block" id="resetDataBtn">Reset all data</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================== TOAST ===============================
+       Small temporary message (success / info / warning). Filled by app.js. -->
+  <div id="toast" class="toast" role="status" aria-live="polite" data-type="info" hidden></div>
+
+  <!-- Application logic (loaded last so all elements above exist). -->
+  <script src="app.js"></script>
+</body>
+</html>
